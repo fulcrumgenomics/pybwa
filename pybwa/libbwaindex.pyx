@@ -141,7 +141,7 @@ cdef class BwaIndex:
                 raise RuntimeError(f"Failed to load BWA index from: {prefix}")
 
             # load the SAM header from the sequence dictionary
-            with AlignmentFile(seq_dict.open("r")) as reader:
+            with seq_dict.open("r") as handle, AlignmentFile(handle) as reader:
                 self.header = reader.header
         finally:
             # free temporary memory

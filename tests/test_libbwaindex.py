@@ -1,5 +1,7 @@
+import gc
 import re
 import shutil
+import warnings
 from pathlib import Path
 from typing import Union
 
@@ -53,6 +55,14 @@ def test_bwa_index_build(
 def test_bwa_index_load(e_coli_k12_fasta: Path, prefix_as_str: bool) -> None:
     prefix = f"{e_coli_k12_fasta}" if prefix_as_str else e_coli_k12_fasta
     BwaIndex(prefix=prefix)
+
+
+def test_bwa_index_load_closes_sequence_dictionary(e_coli_k12_fasta: Path) -> None:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ResourceWarning)
+        BwaIndex(prefix=e_coli_k12_fasta)
+        gc.collect()
+    assert [str(w.message) for w in caught if issubclass(w.category, ResourceWarning)] == []
 
 
 def test_bwa_index_load_path_does_not_exist() -> None:
